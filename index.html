@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Description Generator | AI-Powered E-commerce Copy</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --bg2: #16161d;
+    --bg3: #1e1e28;
+    --border: #2a2a38;
+    --gold: #f0a500;
+    --orange: #e07b39;
+    --text: #e8e8f0;
+    --text2: #9090a8;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f0f13 0%, #1a1520 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 20px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(240,165,0,0.12) 0%, transparent 70%);
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #f0a500, #e07b39);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+  }
+  header p {
+    color: var(--text2);
+    margin-top: 8px;
+    font-size: 1rem;
+    position: relative;
+  }
+
+  /* Settings bar */
+  .settings-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .settings-bar label { color: var(--text2); font-size: 0.82rem; }
+  .settings-bar select, .settings-bar input[type=text] {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.82rem;
+    outline: none;
+  }
+  .settings-bar input[type=text] { width: 200px; font-family: monospace; }
+  .settings-bar select:focus, .settings-bar input:focus { border-color: var(--gold); }
+  .btn-save {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-save:hover { border-color: var(--gold); background: rgba(240,165,0,0.1); }
+
+  /* Main */
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+
+  section { margin-bottom: 28px; }
+  section h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text2); margin-bottom: 12px; }
+
+  /* Textarea */
+  textarea {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius);
+    padding: 16px;
+    font-size: 0.92rem;
+    font-family: 'Courier New', monospace;
+    resize: vertical;
+    min-height: 140px;
+    outline: none;
+    line-height: 1.7;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--gold); }
+
+  /* Options row */
+  .options-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .option-group {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    flex: 1;
+    min-width: 220px;
+  }
+  .option-group h3 { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text2); margin-bottom: 10px; }
+  .checkbox-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .chip input { display: none; }
+  .chip:hover { border-color: var(--gold); }
+  .chip.active { border-color: var(--gold); background: rgba(240,165,0,0.12); color: var(--gold); }
+
+  /* Style radios */
+  .style-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+  .style-chip {
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .style-chip:hover { border-color: var(--orange); }
+  .style-chip.active { border-color: var(--orange); background: rgba(224,123,57,0.15); color: var(--orange); }
+
+  /* Generate btn */
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: #0f0f13;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .generate-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(240,165,0,0.3); }
+  .generate-btn:active { transform: translateY(0); }
+  .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Progress */
+  .progress { display: none; margin-top: 16px; }
+  .progress-bar-wrap { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold), var(--orange)); border-radius: 2px; transition: width 0.3s; width: 0%; }
+  .progress-text { font-size: 0.82rem; color: var(--text2); }
+
+  /* Results */
+  #results { display: flex; flex-direction: column; gap: 20px; }
+
+  .product-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeInUp 0.4s ease;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--bg3), rgba(240,165,0,0.05));
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .card-header h3 { font-size: 1rem; font-weight: 700; color: var(--gold); }
+
+  .card-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 0.82rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .tab-content { display: none; padding: 18px; }
+  .tab-content.active { display: block; }
+
+  .content-text {
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  .bullets-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .bullets-list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 0.9rem; line-height: 1.6; color: var(--text);
+  }
+  .bullet-icon { color: var(--gold); font-size: 0.7rem; margin-top: 5px; flex-shrink: 0; }
+
+  .meta-text {
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: var(--text);
+    background: var(--bg3);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .meta-count { font-size: 0.75rem; color: var(--text2); margin-top: 6px; }
+
+  .copy-btn {
+    padding: 6px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .copy-btn.copied { border-color: #4caf50; color: #4caf50; }
+
+  .card-actions { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .copy-all-btn {
+    padding: 7px 16px;
+    background: linear-gradient(135deg, rgba(240,165,0,0.15), rgba(224,123,57,0.15));
+    border: 1px solid rgba(240,165,0,0.4);
+    color: var(--gold);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-all-btn:hover { background: rgba(240,165,0,0.25); }
+
+  /* Donation */
+  .donation-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-align: center;
+    margin-top: 40px;
+  }
+  .donation-section h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .donation-section p { color: var(--text2); font-size: 0.85rem; margin-bottom: 20px; }
+  .crypto-grid { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .crypto-item {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .crypto-item img { border-radius: 8px; border: 1px solid var(--border); }
+  .crypto-label { font-size: 0.78rem; color: var(--text2); }
+  .crypto-addr {
+    font-family: monospace;
+    font-size: 0.7rem;
+    color: var(--text);
+    background: var(--bg3);
+    padding: 6px 10px;
+    border-radius: 6px;
+    word-break: break-all;
+    max-width: 160px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #1e2a1e; border: 1px solid #4caf50;
+    color: #4caf50; padding: 10px 18px;
+    border-radius: 8px; font-size: 0.85rem;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 9999;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Error */
+  .error-box {
+    background: rgba(220,53,69,0.1);
+    border: 1px solid rgba(220,53,69,0.4);
+    color: #f87171;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛒 Product Description Generator</h1>
+  <p>Turn product specs into converting copy — in bulk</p>
+</header>
+
+<div class="settings-bar">
+  <label>AI Provider:</label>
+  <select id="providerSelect" onchange="updateProviderUI()">
+    <option value="groq">Groq (Default)</option>
+    <option value="openrouter">OpenRouter</option>
+    <option value="deepseek">DeepSeek</option>
+    <option value="openai">OpenAI</option>
+  </select>
+  <label>API Key:</label>
+  <input type="text" id="apiKeyInput" placeholder="Enter API key..." />
+  <button class="btn-save" onclick="saveSettings()">Save</button>
+</div>
+
+<main>
+  <section>
+    <h2>📦 Product Input</h2>
+    <textarea id="productInput" placeholder="Wireless Earbuds | Bluetooth 5.3, 30hr battery, IPX5 waterproof | fitness enthusiasts
+Bamboo Cutting Board | 18x12 inch, juice groove, antimicrobial | home cooks
+Leather Wallet | slim bifold, RFID blocking, genuine leather | professionals"></textarea>
+    <div style="margin-top:6px;font-size:0.78rem;color:var(--text2)">Format: <code style="background:var(--bg3);padding:2px 6px;border-radius:4px">Product Name | Key Specs | Target Audience</code> — one per line</div>
+  </section>
+
+  <section>
+    <div class="options-row">
+      <div class="option-group">
+        <h3>🎯 Target Platforms</h3>
+        <div class="checkbox-grid" id="platformChips">
+          <label class="chip active"><input type="checkbox" value="Amazon" checked> Amazon</label>
+          <label class="chip active"><input type="checkbox" value="Shopify" checked> Shopify</label>
+          <label class="chip"><input type="checkbox" value="Etsy"> Etsy</label>
+          <label class="chip"><input type="checkbox" value="eBay"> eBay</label>
+        </div>
+      </div>
+      <div class="option-group">
+        <h3>✍️ Writing Style</h3>
+        <div class="style-grid" id="styleChips">
+          <div class="style-chip active" data-value="Professional">Professional</div>
+          <div class="style-chip" data-value="Casual">Casual</div>
+          <div class="style-chip" data-value="Luxury">Luxury</div>
+          <div class="style-chip" data-value="Budget-friendly">Budget-friendly</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <button class="generate-btn" id="generateBtn" onclick="generate()">
+    ⚡ Generate Descriptions
+  </button>
+
+  <div class="progress" id="progressWrap">
+    <div class="progress-text" id="progressText">Generating...</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+
+  <div id="errorBox"></div>
+  <div id="results"></div>
+
+  <!-- Donation -->
+  <div class="donation-section">
+    <h3>☕ Support This Tool</h3>
+    <p>If this saved you time, consider buying me a coffee via crypto!</p>
+    <div class="crypto-grid">
+      <div class="crypto-item">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=0x11e764fac3fcd4be16da43a252a62b156e06a632" width="120" height="120" alt="ETH QR">
+        <div class="crypto-label">ETH (ERC-20)</div>
+        <div class="crypto-addr">0x11e764fac3fcd4be16da43a252a62b156e06a632</div>
+      </div>
+      <div class="crypto-item">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=TSvC67jexputnNHayVR8fpScwFmwvZV8jp" width="120" height="120" alt="USDT QR">
+        <div class="crypto-label">USDT (TRC-20)</div>
+        <div class="crypto-addr">TSvC67jexputnNHayVR8fpScwFmwvZV8jp</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast">✅ Copied!</div>
+
+<script>
+// ---- Settings ----
+const PROVIDERS = {
+  groq: { url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile' },
+  openrouter: { url: 'https://openrouter.ai/api/v1/chat/completions', model: 'meta-llama/llama-3.3-70b-instruct:free' },
+  deepseek: { url: 'https://api.deepseek.com/v1/chat/completions', model: 'deepseek-chat' },
+  openai: { url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' }
+};
+
+function loadSettings() {
+  const p = localStorage.getItem('ai_provider') || 'groq';
+  document.getElementById('providerSelect').value = p;
+  const key = localStorage.getItem('api_key_' + p) || '';
+  document.getElementById('apiKeyInput').value = key;
+}
+
+function updateProviderUI() {
+  const p = document.getElementById('providerSelect').value;
+  const key = localStorage.getItem('api_key_' + p) || '';
+  document.getElementById('apiKeyInput').value = key;
+}
+
+function saveSettings() {
+  const p = document.getElementById('providerSelect').value;
+  const key = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('ai_provider', p);
+  if (key) localStorage.setItem('api_key_' + p, key);
+  showToast('Settings saved!');
+}
+
+// ---- Platform chips ----
+document.querySelectorAll('#platformChips .chip').forEach(chip => {
+  chip.addEventListener('click', () => chip.classList.toggle('active'));
+});
+
+// ---- Style chips ----
+document.querySelectorAll('#styleChips .style-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#styleChips .style-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+  });
+});
+
+// ---- Generate ----
+async function generate() {
+  const input = document.getElementById('productInput').value.trim();
+  if (!input) { showError('Please enter at least one product.'); return; }
+
+  const lines = input.split('\n').map(l => l.trim()).filter(Boolean);
+  const style = document.querySelector('#styleChips .style-chip.active')?.dataset.value || 'Professional';
+  const platforms = [...document.querySelectorAll('#platformChips .chip.active input')].map(i => i.value);
+
+  const provider = document.getElementById('providerSelect').value;
+  const apiKey = document.getElementById('apiKeyInput').value.trim() || localStorage.getItem('api_key_' + provider) || '';
+
+  if (!apiKey) { showError('Please enter your API key in the settings bar above.'); return; }
+
+  clearError();
+  document.getElementById('results').innerHTML = '';
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  progressWrap.style.display = 'block';
+  progressBar.style.width = '10%';
+  progressText.textContent = `Generating descriptions for ${lines.length} product(s)...`;
+
+  const systemPrompt = `You are an expert e-commerce copywriter. For each product provided, generate optimized product descriptions. Return a JSON array where each item corresponds to one product:
+[
+  {
+    "product_name": "<name>",
+    "amazon": "<150-300 word Amazon-style description with keywords naturally integrated, focus on benefits>",
+    "shopify": "<1-2 sentence Shopify short description, punchy and benefit-focused>",
+    "bullets": ["<benefit bullet 1>", "<benefit bullet 2>", "<benefit bullet 3>", "<benefit bullet 4>", "<benefit bullet 5>"],
+    "meta": "<SEO meta description under 155 characters>"
+  }
+]
+Adapt tone to the requested style: ${style}. Target platforms: ${platforms.join(', ')}. Only return valid JSON array.`;
+
+  const userPrompt = `Generate product descriptions for these products:\n${lines.map((l, i) => `${i+1}. ${l}`).join('\n')}`;
+
+  try {
+    const cfg = PROVIDERS[provider];
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    };
+    if (provider === 'openrouter') {
+      headers['HTTP-Referer'] = 'https://oliverwqcwrw.github.io/ai-product-description';
+      headers['X-Title'] = 'Product Description Generator';
+    }
+
+    progressBar.style.width = '40%';
+
+    const resp = await fetch(cfg.url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.7,
+        max_tokens: 4000
+      })
+    });
+
+    progressBar.style.width = '80%';
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `HTTP ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    const raw = data.choices?.[0]?.message?.content || '';
+
+    // Strip markdown code blocks
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '').trim();
+    let products;
+    try {
+      products = JSON.parse(cleaned);
+    } catch {
+      // Try to extract JSON array
+      const match = cleaned.match(/\[[\s\S]*\]/);
+      if (match) products = JSON.parse(match[0]);
+      else throw new Error('Could not parse JSON response. Please try again.');
+    }
+
+    progressBar.style.width = '100%';
+    progressText.textContent = `✅ Generated ${products.length} product description(s)!`;
+
+    renderResults(products);
+
+  } catch (err) {
+    showError('Error: ' + err.message);
+    progressWrap.style.display = 'none';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⚡ Generate Descriptions';
+  }
+}
+
+function renderResults(products) {
+  const container = document.getElementById('results');
+  container.innerHTML = '';
+
+  products.forEach((p, idx) => {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="card-header">
+        <h3>${escHtml(p.product_name || `Product ${idx+1}`)}</h3>
+        <span style="font-size:0.78rem;color:var(--text2)">4 sections generated</span>
+      </div>
+      <div class="card-tabs">
+        <button class="tab-btn active" onclick="switchTab(this, 'amazon-${idx}')">📦 Amazon</button>
+        <button class="tab-btn" onclick="switchTab(this, 'shopify-${idx}')">🛍️ Shopify</button>
+        <button class="tab-btn" onclick="switchTab(this, 'bullets-${idx}')">✅ Bullets</button>
+        <button class="tab-btn" onclick="switchTab(this, 'meta-${idx}')">🔍 SEO Meta</button>
+      </div>
+      <div class="tab-content active" id="amazon-${idx}">
+        <div class="content-text">${escHtml(p.amazon || '')}</div>
+      </div>
+      <div class="tab-content" id="shopify-${idx}">
+        <div class="content-text">${escHtml(p.shopify || '')}</div>
+      </div>
+      <div class="tab-content" id="bullets-${idx}">
+        <ul class="bullets-list">
+          ${(p.bullets || []).map(b => `<li><span class="bullet-icon">▶</span>${escHtml(b)}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="tab-content" id="meta-${idx}">
+        <div class="meta-text">${escHtml(p.meta || '')}</div>
+        <div class="meta-count">${(p.meta || '').length}/155 characters</div>
+      </div>
+      <div class="card-actions">
+        <button class="copy-btn" onclick="copyCurrentTab(this, ${idx})">Copy Current Tab</button>
+        <button class="copy-all-btn" onclick="copyAll(this, ${JSON.stringify(p).replace(/"/g, '&quot;')})">Copy All</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function switchTab(btn, tabId) {
+  const card = btn.closest('.product-card');
+  card.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  card.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+function copyCurrentTab(btn, idx) {
+  const card = btn.closest('.product-card');
+  const activeTab = card.querySelector('.tab-content.active');
+  let text = '';
+  const ul = activeTab.querySelector('.bullets-list');
+  if (ul) {
+    text = [...ul.querySelectorAll('li')].map(li => '• ' + li.textContent.trim()).join('\n');
+  } else {
+    text = activeTab.querySelector('.meta-text, .content-text')?.textContent || '';
+  }
+  copyToClipboard(text, btn);
+}
+
+function copyAll(btn, productData) {
+  let p;
+  try { p = typeof productData === 'string' ? JSON.parse(productData.replace(/&quot;/g, '"')) : productData; } catch { return; }
+  const text = [
+    `=== ${p.product_name} ===`,
+    `\n[AMAZON DESCRIPTION]\n${p.amazon}`,
+    `\n[SHOPIFY SHORT DESCRIPTION]\n${p.shopify}`,
+    `\n[BULLET POINTS]\n${(p.bullets||[]).map(b => '• ' + b).join('\n')}`,
+    `\n[SEO META]\n${p.meta}`
+  ].join('\n');
+  copyToClipboard(text, btn);
+}
+
+function copyToClipboard(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.classList.add('copied');
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = orig; }, 2000);
+    showToast('Copied to clipboard!');
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showError(msg) {
+  document.getElementById('errorBox').innerHTML = `<div class="error-box">⚠️ ${msg}</div>`;
+}
+function clearError() { document.getElementById('errorBox').innerHTML = ''; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+loadSettings();
+</script>
+</body>
+</html>
